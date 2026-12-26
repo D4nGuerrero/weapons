@@ -1,0 +1,16 @@
+/* "All weapons" button, shared by every weapon page. */
+.back {
+  position: fixed;
+  left: calc(24px + env(safe-area-inset-left));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+  background: #0d0d0f;
+  color: #a5a0a4;
+}
+.back:hover { color: #fff; }
+.back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 600px) { .back { left: 14px; } }
