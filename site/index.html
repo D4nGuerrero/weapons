@@ -42,6 +42,10 @@ a:hover, a:focus-visible { outline-color: var(--tint); }
 img { display: block; width: 100%; height: auto; }
 span { display: block; padding: 12px 16px 14px; background: #101927; font-size: 28px; line-height: 1; }
 a:hover span, a:focus-visible span { color: var(--tint); }
+/* The chosen weapon, until its page takes over. */
+a.chosen { outline-color: var(--tint); }
+a.chosen span { color: var(--tint); }
+a.chosen span::after { content: "Loading"; float: right; color: #a9b6c8; }
 </style>
 </head>
 <body>
@@ -49,5 +53,14 @@ a:hover span, a:focus-visible span { color: var(--tint); }
 <ul>
 <!-- weapons -->
 </ul>
+<script>
+const tiles = document.querySelectorAll('li a')
+for (const tile of tiles)
+  tile.addEventListener('click', (e) => {
+    if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) tile.classList.add('chosen')
+  })
+// Coming back with the browser's back button restores the page as it was left.
+addEventListener('pageshow', () => tiles.forEach((tile) => tile.classList.remove('chosen')))
+</script>
 </body>
 </html>

@@ -16,9 +16,13 @@ const weapons = readdirSync('weapons', { withFileTypes: true })
 const tiles = weapons.map((w) =>
   `<li><a href="./${esc(w.id)}/" style="--tint:${esc(w.tint)}"><img src="./${esc(w.id)}/cover.webp" width="1280" height="720" alt=""><span>${esc(w.name)}</span></a></li>`)
 
-rmSync('dist', { recursive: true, force: true })
+rmSync('dist', { recursive: true, maxRetries: 5, retryDelay: 100, force: true })
 cpSync('site', 'dist', { recursive: true })
-for (const { id } of weapons) cpSync(`weapons/${id}`, `dist/${id}`, { recursive: true })
+for (const { id } of weapons) {
+  cpSync(`weapons/${id}`, `dist/${id}`, { recursive: true, filter: (file) => !/(make\.mjs|scene\.js|weapon\.json)$/.test(file) })
+  // A weapon can generate files of its own.
+  if (existsSync(`weapons/${id}/make.mjs`)) (await import(`./weapons/${id}/make.mjs`)).default(`dist/${id}`)
+}
 writeFileSync('dist/index.html',
   readFileSync('site/index.html', 'utf8').replace('<!-- weapons -->', () => tiles.join('\n')))
 console.log(`Built ${weapons.length} weapon(s): ${weapons.map((w) => w.id).join(', ')}`)
